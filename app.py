@@ -16,9 +16,19 @@ from model import UNet
 # =========================
 # Configuration
 # =========================
-GPU_ID = 7
-DEVICE = torch.device(f"cuda:{GPU_ID}" if torch.cuda.is_available() else "cpu")
-torch.cuda.set_device(GPU_ID)
+def pick_device():
+    """Device choisi via la variable ACAPPELLA_DEVICE (ex: cuda:7, cpu),
+    sinon détection auto : GPU NVIDIA, puis Mac Apple Silicon (mps), puis CPU."""
+    forced = os.environ.get("ACAPPELLA_DEVICE")
+    if forced:
+        return torch.device(forced)
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
+
+DEVICE = pick_device()
 
 SR = 8192
 N_FFT = 1024
@@ -37,7 +47,7 @@ MODELS = {
 models = {}
 for name, path in MODELS.items():
     m = UNet().to(DEVICE)
-    m.load_state_dict(torch.load(path, map_location=DEVICE, weights_only=False))
+    m.load_state_dict(torch.load(path, map_location="cpu", weights_only=False))
     m.eval()
     models[name] = m
     print(f" Modèle chargé: {name} ({path})")
@@ -306,7 +316,10 @@ with gr.Blocks(title="ACAPPELLA", theme=gr.themes.Soft(), css=CSS) as demo:
 # =========================
 # Lancement
 # =========================
-print(f" ACAPPELLA | GPU: {torch.cuda.get_device_name(GPU_ID)} | Device: {DEVICE}")
+if DEVICE.type == "cuda":
+    print(f" ACAPPELLA | GPU: {torch.cuda.get_device_name(DEVICE)} | Device: {DEVICE}")
+else:
+    print(f" ACAPPELLA | Device: {DEVICE}")
 
 demo.launch(
     server_name="0.0.0.0",
