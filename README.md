@@ -9,13 +9,30 @@ Application web de séparation vocale par intelligence artificielle.
 - Comparaison de deux modèles (Base vs Fine-tuned)
 - Interface pour spectrogrammes numpy (.npy)
 
+## Lancer en local
+
+Prérequis : Python 3.10+ et [ffmpeg](https://ffmpeg.org/download.html) installé
+(`brew install ffmpeg` sur Mac, `sudo apt install ffmpeg` sur Linux, `winget install ffmpeg` sur Windows).
+
+```bash
+git clone https://github.com/Moublrs/ACAPPELLA.git
+cd ACAPPELLA
+pip install -r requirements.txt
+python app.py
+```
+
+Puis ouvrir http://localhost:7860 dans le navigateur.
+
+Le device est détecté automatiquement (GPU NVIDIA, puis Mac Apple Silicon, puis CPU).
+Pour le forcer : `ACAPPELLA_DEVICE=cpu python app.py` ou `ACAPPELLA_DEVICE=cuda:7 python app.py`.
+
 ## Déploiement
 
 L'application est hébergée sur un serveur GPU distant. Pour y accéder :
 
-1. Je lance l'application sur le serveur :
+1. Je lance l'application sur le serveur (ici sur le GPU n°7) :
 ```bash
-python app.py
+ACAPPELLA_DEVICE=cuda:7 python app.py
 ```
 
 2. J'expose le port via zrok :
